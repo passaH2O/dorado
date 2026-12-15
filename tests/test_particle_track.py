@@ -502,31 +502,49 @@ class TestValueErrors:
 
 
 def test_coord2ind():
-    coords = [(10, 10),
-              (10, 15),
-              (15, 20)]
+    coords = [(10.5, 10.5),
+              (10.5, 15.5),
+              (15.5, 20.5)]
     raster_origin = (2, 5)
     raster_size = (25, 25)
     cellsize = 1.0
     inds = particle_track.coord2ind(coords, raster_origin,
                                     raster_size, cellsize)
-    assert inds[0] == (20, 8)
-    assert inds[1] == (15, 8)
-    assert inds[2] == (10, 13)
+    assert inds[0] == (19, 8)
+    assert inds[1] == (14, 8)
+    assert inds[2] == (9, 13)
+
+def test_coord2ind_corner_cells():
+    coords = [(5, 5), (15, 25), (25, 5)]
+    inds = particle_track.coord2ind(coords, (0, 0), (3, 3), 10)
+    assert inds == [(2, 0), (0, 1), (2, 2)]
 
 def test_ind2coord():
     walk_data = dict()
-    walk_data['xinds'] = [[20], [15, 10]]
+    walk_data['xinds'] = [[19], [14, 9]]
     walk_data['yinds'] = [[8], [8, 13]]
     raster_origin = (2, 5)
     raster_size = (25, 25)
     cellsize = 1.0
     new_data = particle_track.ind2coord(walk_data, raster_origin,
                                         raster_size, cellsize)
-    assert new_data['xcoord'][0] == [10.0]
-    assert new_data['ycoord'][0] == [10.0]
-    assert new_data['xcoord'][1] == [10.0, 15.0]
-    assert new_data['ycoord'][1] == [15.0, 20.0]
+    assert new_data['xcoord'][0] == [10.5]
+    assert new_data['ycoord'][0] == [10.5]
+    assert new_data['xcoord'][1] == [10.5, 15.5]
+    assert new_data['ycoord'][1] == [15.5, 20.5]
+
+def test_coord2ind_ind2coord_round_trip():
+    raster_origin = (100.0, 200.0)
+    raster_size = (4, 6)
+    cellsize = 2.5
+    rows, cols = np.meshgrid(range(4), range(6), indexing='ij')
+    walk_data = {'xinds': [list(rows.ravel())], 'yinds': [list(cols.ravel())]}
+    walk_data = particle_track.ind2coord(walk_data, raster_origin,
+                                         raster_size, cellsize)
+    coords = list(zip(walk_data['xcoord'][0], walk_data['ycoord'][0]))
+    inds = particle_track.coord2ind(coords, raster_origin,
+                                    raster_size, cellsize)
+    assert inds == list(zip(rows.ravel(), cols.ravel()))
 
 def test_exposure_time_y():
     walk_data = dict()
