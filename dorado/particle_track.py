@@ -902,8 +902,8 @@ def coord2ind(coordinates, raster_origin, raster_size, cellsize):
     inds = []
     for i in list(range(0, len(coordinates))):
         # Do coordinate transform:
-        new_ind = (int(L - round((coordinates[i][1] - y_orig)/cellsize)),
-                   int(round((coordinates[i][0] - x_orig)/cellsize)))
+        new_ind = (int(L - 1 - np.floor((coordinates[i][1] - y_orig)/cellsize)),
+                   int(np.floor((coordinates[i][0] - x_orig)/cellsize)))
         inds.append(new_ind)
 
     return inds
@@ -957,11 +957,12 @@ def ind2coord(walk_data, raster_origin, raster_size, cellsize):
 
     for i in list(range(0, Np_tracer)):
         # Do coordinate transform:
-        this_ycoord = [(L-float(j))*cellsize+y_orig for j in
+        this_ycoord = [(L-float(j)-0.5)*cellsize+y_orig for j in
                        walk_data['xinds'][i]]
         all_ycoord.append(this_ycoord)
 
-        this_xcoord = [float(j)*cellsize+x_orig for j in walk_data['yinds'][i]]
+        this_xcoord = [(float(j)+0.5)*cellsize+x_orig for j in
+                       walk_data['yinds'][i]]
         all_xcoord.append(this_xcoord)
 
     # Save back into dict:
